@@ -38,7 +38,7 @@ git log --oneline -10        # 一行式概览，观察 type/subject 模式
 - **type 风格**：`type: subject` 还是 `[type](scope) subject` 还是其他变体
 - **scope 使用**：是否标注作用域，作用域的命名方式
 - **正文语言**：英文还是中文
-- **署名格式**：是否存在 `Signed-off-by`、`Assisted-by` 等尾部标记
+- **署名格式**：是否存在 `Signed-off-by`、`Co-developed-by` 等尾部标记
 
 # 3. 确定 commit 信息
 
@@ -56,13 +56,13 @@ git log --oneline -10        # 一行式概览，观察 type/subject 模式
 ```
 <中文 commit message，严格遵循项目惯例>
 
-Assisted-by: <模型名> + <Agent 名/Harness 名>
+Co-developed-by: <Agent 名> <模型名> <模型版本>
 
 ---
 
 <英文 commit message，严格遵循项目惯例>
 
-Assisted-by: <模型名> + <Agent 名/Harness 名>
+Co-developed-by: <Agent 名> <模型名> <模型版本>
 ```
 
 中英文 commit message 均**完全依照**项目 git log 中观察到的格式，内容上相同，**仅有语言上的差异**。如果无法从 git log 推断出明确风格，使用以下推荐格式：
@@ -72,12 +72,10 @@ Assisted-by: <模型名> + <Agent 名/Harness 名>
 
 <可选 body 行>
 
-Assisted-by: <模型名> + <Agent 名/Harness 名>
+Co-developed-by: <Agent 名> <模型名> <模型版本>
 ```
 
-**Assisted-by 字段**：**不预设默认值**。根据当前运行环境的实际情况填入——模型名、Agent 名/Harness名均使用当前上下文中的真实信息。不标注使用的工具名（如 bash、question 等）。不标注模型供应商。
-
-Agent 名/Harness 名不标注当前 Agent 在当前 Agent 网络中被分配的名称，而是标注调用当前模型进行对话、开发的 Agent 工具/Harness 工具名称。（此处的 Agent 工具和 Harness 工具不指代你当前能够使用的 tool）
+**Co-developed-by 字段**：格式为 `Co-developed-by: <Agent 名> <模型名> <模型版本>`，例如 `Co-developed-by: Claude claude-3-opus-20240229`、`Co-developed-by: GitHub-Copilot GPT-4 v1.0.0`。**不预设默认值**，三段内容均使用当前上下文中的真实信息。不标注任何 Agent 工具/Harness 工具名。不标注模型供应商。
 
 # 5. 重要约束
 
@@ -119,13 +117,13 @@ Agent 名/Harness 名不标注当前 Agent 在当前 Agent 网络中被分配的
 ```
 在调度器中增加任务超时重试机制
 
-Assisted-by: DeepSeek V4 Flash + OpenCode
+Co-developed-by: Claude claude-3-opus-20240229
 
 ---
 
 feat: add task timeout with retry mechanism in scheduler
 
-Assisted-by: DeepSeek V4 Flash + OpenCode
+Co-developed-by: Claude claude-3-opus-20240229
 ```
 
 **输入**：暂存区包含 `README.md` 中修正了拼写错误
@@ -135,13 +133,13 @@ Assisted-by: DeepSeek V4 Flash + OpenCode
 ```
 修正 README.md 中的拼写错误
 
-Assisted-by: DeepSeek V4 Flash + OpenCode
+Co-developed-by: Claude claude-3-opus-20240229
 
 ---
 
 docs: fix typos in README.md
 
-Assisted-by: DeepSeek V4 Flash + OpenCode
+Co-developed-by: Claude claude-3-opus-20240229
 ```
 
 **输入**：暂存区包含对 `git-commit-helper` 技能的修改
@@ -153,18 +151,18 @@ Assisted-by: DeepSeek V4 Flash + OpenCode
 
 优化 git-commit-helper SKILL.md
 
-Assisted-by: deepseek-v4-flash-free (provided by opencode/deepseek-v4-flash-free) + OpenCode
+Co-developed-by: Anthropic deepseek-v4-flash-free opencode
 
 ---
 
 Refine git-commit-helper SKILL.md
 
-Assisted-by: deepseek-v4-flash-free (provided by opencode/deepseek-v4-flash-free) + OpenCode bash git write read
+Co-developed-by: Anthropic deepseek-v4-flash-free opencode bash git write read
 ```
 
 像是`项目惯例为自然语言祈使句，无 type 前缀。以下是 commit 信息：`这样不属于commit message的句子，不要出现。
 
-同时注意 Assisted-by 行的格式。该行中出现了 Agent 名的同时出现了 Agent 的工具名。并且出现了供应商名称。
+同时注意 Co-developed-by 行的格式。该行中不应出现任何 Agent 工具/Harness 工具名，也不应出现模型供应商名。
 
 **另一个错误输出**：
 
@@ -172,14 +170,14 @@ Assisted-by: deepseek-v4-flash-free (provided by opencode/deepseek-v4-flash-free
 
 优化 git-commit-helper SKILL.md
 
-Assisted-by: deepseek-v4-flash-free (provided by opencode/deepseek-v4-flash-free) + OpenCode
+Co-developed-by: deepseek-v4-flash-free + lead/DeepSeek Harness
 
 ---
 
 Refine git-commit-helper SKILL.md
 
-Assisted-by: deepseek-v4-flash-free + lead/DeepSeek Harness
+Co-developed-by: deepseek-v4-flash-free + lead/DeepSeek Harness
 ```
 
-该错误例子中，问题在于 Assisted-by 中出现了 `lead` 这一外部编排工具在当前 Agent 网络中为当前 Agent 分配的名称。
+该错误例子中，问题在于 Co-developed-by 中出现了 `lead` 这一外部编排工具在当前 Agent 网络中为当前 Agent 分配的名称，以及 Agent 工具名。Co-developed-by 三段依次为 Agent 名、模型名、模型版本，不包含其他内容。
 ```
